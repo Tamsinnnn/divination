@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星境塔罗 - 专业占卜工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        :root {
+            --bg: #111827;
+            --card: #1f2937;
+            --text: #f3f4f6;
+            --accent: #d4af37;
+            --secondary: #8b5cf6;
+            --shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+
+        .light-mode {
+            --bg: #f9fafb;
+            --card: #ffffff;
+            --text: #111827;
+            --accent: #b8860b;
+            --secondary: #7c3aed;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .theme-btn {
+            background: var(--card);
+            border: none;
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .tab {
+            padding: 10px 16px;
+            background: var(--card);
+            border-radius: 30px;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        .tab.active {
+            background: var(--secondary);
+            color: #fff;
+        }
+
+        .container {
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+
+        .spread-card {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+        }
+
+        .spread-title {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .spread-desc {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: var(--card);
+            border: none;
+            color: var(--text);
+            margin-bottom: 16px;
+            font-size: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: var(--secondary);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 12px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-premium {
+            background: var(--accent);
+            margin-top: 8px;
+        }
+
+        .shuffle-area {
+            width: 100%;
+            height: 360px;
+            background: var(--card);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-stack {
+            width: 130px;
+            height: 195px;
+            background: linear-gradient(135deg, #6c2bd9, #8b5cf6);
+            border-radius: 12px;
+            position: absolute;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            animation: shuffle 1.2s infinite alternate ease-in-out;
+        }
+
+        @keyframes shuffle {
+            0% { transform: translate(-12px, -12px) rotate(-3deg) scale(1); }
+            100% { transform: translate(12px, 12px) rotate(3deg) scale(1.02); }
+        }
+
+        .draw-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .tarot-card {
+            width: 110px;
+            height: 165px;
+            background: linear-gradient(135deg, var(--card), #2a3544);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--secondary);
+            animation: cardIn 0.6s forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes cardIn {
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        .tarot-card.reversed {
+            transform: rotate(180deg);
+        }
+
+        .reading-box {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 16px;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            line-height: 1.7;
+        }
+
+        .reading-title {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .pay-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .pay399 {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        .pay499 {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .locked {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .popup {
+            position: fixed;
+            top: 0; left:0; right:0; bottom:0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .popup-box {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 350px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .popup img {
+            width: 200px;
+            height: 200px;
+            margin: 16px auto;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .history-item {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .history-time {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 6px;
+        }
+
+        .encyclopedia-list {
+            max-height: 520px;
+            overflow-y: auto;
+        }
+
+        .encyclopedia-item {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .tip {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 30px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">星境塔罗</div>
+    <button class="theme-btn" id="themeBtn">切换主题</button>
+</div>
+
+<div class="tab-container">
+    <div class="tab active" data-tab="divine">开始占卜</div>
+    <div class="tab" data-tab="history">历史记录</div>
+    <div class="tab" data-tab="encyclopedia">塔罗百科</div>
+</div>
+
+<!-- 占卜 -->
+<div class="container active" id="divine">
+    <div class="section-title">选择牌阵</div>
+    <div class="spread-list">
+        <div class="spread-card" data-spread="1"><div class="spread-title">单牌占卜</div><div class="spread-desc">快速解惑</div></div>
+        <div class="spread-card" data-spread="3"><div class="spread-title">三牌运势阵</div><div class="spread-desc">过去·现在·未来</div></div>
+        <div class="spread-card" data-spread="love"><div class="spread-title">爱情桃花阵</div><div class="spread-desc">感情·对方·发展</div></div>
+        <div class="spread-card" data-spread="career"><div class="spread-title">事业学业阵</div><div class="spread-desc">现状·阻碍·建议·结果</div></div>
+        <div class="spread-card" data-spread="money"><div class="spread-title">财运决策阵</div><div class="spread-desc">走向·风险·机遇</div></div>
+        <div class="spread-card" data-spread="yesno"><div class="spread-title">是否抉择阵</div><div class="spread-desc">二元选择</div></div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px;display:none;" id="questionTitle">写下你的问题</div>
+    <input type="text" class="question-input" placeholder="例如：我下个月事业如何？" id="question" style="display:none;">
+    
+    <button class="btn" id="startBtn" style="display:none;">开始洗牌抽牌</button>
+    <button class="btn" id="redoBtn" style="display:none;background:var(--accent);">重新占卜</button>
+
+    <div class="shuffle-area" id="shuffleArea" style="display:none;">
+        <div class="card-stack"></div>
+        <div style="position:absolute;bottom:30px;font-size:16px;">✨ 正在洗牌切牌中 ✨</div>
+    </div>
+
+    <div class="draw-area" id="drawArea" style="display:none;"></div>
+    <div class="reading-box" id="readingBox" style="display:none;"></div>
+</div>
+
+<!-- 历史 -->
+<div class="container" id="history">
+    <div class="section-title">过往占卜记录</div>
+    <div id="historyList">暂无记录</div>
+</div>
+
+<!-- 百科 -->
+<div class="container" id="encyclopedia">
+    <div class="section-title">塔罗牌资料库</div>
+    <div class="encyclopedia-list" id="encyclopediaList">
+        <div class="encyclopedia-item"><strong>0 愚人</strong><br>正位：自由、冒险、新开始；逆位：鲁莽、迷茫</div>
+        <div class="encyclopedia-item"><strong>1 魔术师</strong><br>正位：创造、行动力；逆位：失控、拖延</div>
+        <div class="encyclopedia-item"><strong>2 女祭司</strong><br>正位：直觉、智慧；逆位：无知、情绪化</div>
+        <div class="encyclopedia-item"><strong>3 女皇</strong><br>正位：丰收、温柔、丰收；逆位：懒散、依赖</div>
+        <div class="encyclopedia-item"><strong>4 皇帝</strong><br>正位：权威、领导力；逆位：专制、固执</div>
+        <div class="encyclopedia-item"><strong>5 教皇</strong><br>正位：指引、传统；逆位：叛逆、封闭</div>
+        <div class="encyclopedia-item"><strong>6 恋人</strong><br>正位：爱情、选择、契合；逆位：分歧、犹豫</div>
+        <div class="encyclopedia-item"><strong>7 战车</strong><br>正位：胜利、坚持；逆位：失控、挫败</div>
+        <div class="encyclopedia-item"><strong>8 力量</strong><br>正位：勇气、耐心；逆位：懦弱、冲动</div>
+        <div class="encyclopedia-item"><strong>9 隐者</strong><br>正位：内省、孤独；逆位：封闭、逃避</div>
+        <div class="encyclopedia-item"><strong>10 命运之轮</strong><br>正位：转机、好运；逆位：低谷、不顺</div>
+        <div class="encyclopedia-item"><strong>11 正义</strong><br>正位：公平、理性；逆位：偏见、失衡</div>
+        <div class="encyclopedia-item"><strong>12 倒吊人</strong><br>正位：奉献、等待；逆位：抱怨、内耗</div>
+        <div class="encyclopedia-item"><strong>13 死神</strong><br>正位：结束、新生；逆位：抗拒、停滞</div>
+        <div class="encyclopedia-item"><strong>14 节制</strong><br>正位：平衡、耐心；逆位：极端、浮躁</div>
+        <div class="encyclopedia-item"><strong>15 恶魔</strong><br>正位：束缚、欲望；逆位：解脱、清醒</div>
+        <div class="encyclopedia-item"><strong>16 高塔</strong><br>正位：突变、觉醒；逆位：逃避、危机</div>
+        <div class="encyclopedia-item"><strong>17 星星</strong><br>正位：希望、治愈；逆位：失望、迷茫</div>
+        <div class="encyclopedia-item"><strong>18 月亮</strong><br>正位：不安、潜意识；逆位：清醒、平静</div>
+        <div class="encyclopedia-item"><strong>19 太阳</strong><br>正位：成功、快乐；逆位：低落、压力</div>
+        <div class="encyclopedia-item"><strong>20 审判</strong><br>正位：觉醒、重生；逆位：自责、拖延</div>
+        <div class="encyclopedia-item"><strong>21 世界</strong><br>正位：圆满、完成；逆位：未完成、遗憾</div>
+    </div>
+</div>
+
+<!-- 支付弹窗 -->
+<div class="popup" id="payPopup">
+    <div class="popup-box">
+        <h3>支付解锁完整版</h3>
+        <p>请扫码支付 <span id="payPrice">3.99</span> 元</p>
+        <img id="payQrcode" src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/0808d40f91f8449dbb893737138e7c30.jpg~tplv-a9rns2rl98-24:720:720.jpeg?lk3s=8e244e95&rcl=20260604161554F7AF911B6042A3A79AD7&rrcfp=d52e923b&x-expires=1781165755&x-signature=EBqg%2BW%2BkOqVluNuvxdpZXwM5bb4%3D" alt="微信收款码">
+        <p style="font-size:12px;margin-top:8px;">支付后点击下方按钮解锁</p>
+        <button class="btn" id="unlockBtn">已付款，解锁内容</button>
+        <button class="btn" style="background:#666;margin-top:8px;" onclick="closePopup()">关闭</button>
+    </div>
+</div>
+
+<div class="tip">本软件仅供休闲娱乐参考，非专业命理指导</div>
+
+<script>
+    // 主题
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+    });
+
+    // 标签
+    const tabs = document.querySelectorAll('.tab');
+    const containers = document.querySelectorAll('.container');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            containers.forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    // 牌库
+    const tarotCards = [
+        "愚人","魔术师","女祭司","女皇","皇帝","教皇","恋人","战车","力量","隐者",
+        "命运之轮","正义","倒吊人","死神","节制","恶魔","高塔","星星","月亮","太阳","审判","世界",
+        "权杖一","权杖二","权杖三","权杖四","权杖五","权杖六","权杖七","权杖八","权杖九","权杖十","权杖侍从","权杖骑士","权杖王后","权杖国王",
+        "圣杯一","圣杯二","圣杯三","圣杯四","圣杯五","圣杯六","圣杯七","圣杯八","圣杯九","圣杯十","圣杯侍从","圣杯骑士","圣杯王后","圣杯国王",
+        "宝剑一","宝剑二","宝剑三","宝剑四","宝剑五","宝剑六","宝剑七","宝剑八","宝剑九","宝剑十","宝剑侍从","宝剑骑士","宝剑王后","宝剑国王",
+        "星币一","星币二","星币三","星币四","星币五","星币六","星币七","星币八","星币九","星币十","星币侍从","星币骑士","星币王后","星币国王"
+    ];
+
+    // 三级解读（300字免费 / 1000字¥3.99 / 3000字+¥4.99）
+function getReading(cards, type){
+    const cardText = cards.map(c=>c.name + (c.reversed?'(逆)':'')).join(' · ');
+    
+    // 档次1：免费 · 300字
+    const free300 = `
+本次占卜牌面：${cardText}。
+
+【基础免费解读 · 约300字】
+从牌面整体能量来看，你当下正处于一段需要静心调整的阶段。整体运势平稳，没有强烈的冲击，但也不适合急功近利、冲动做决定。你内心其实非常敏感，能感知到环境的变化、他人的情绪，以及自己真正想要的方向，但常常因为过度思考、过度在意别人而陷入内耗与焦虑。
+这段时间最适合你的方式是稳住节奏、回归自我、减少外界干扰。感情上你渴望被理解、被偏爱，但需要先学会尊重自己的感受；事业上你具备潜力与能力，只是需要更清晰的规划；财运保持保守、稳定、不冒险就是最好的策略。
+整体建议：放下焦虑，停止内耗，相信自己的直觉，一步一步稳步前进，你想要的答案与结果都会慢慢出现，不必急于一时。`;
+
+    // 档次2：3.99元 · 1000字
+    const pay1000 = free300 + `
+
+【进阶完整版 · ¥3.99 · 约1000字】
+在基础牌面能量之上，我为你展开更完整、更细腻、更贴近你当下状态的深度解读。
+你现在经历的一切，并不是偶然，而是宇宙与塔罗能量在帮你清理旧的、不适合你的人事物，为新的、更好的机会腾出空间。你可能最近感到疲惫、迷茫、犹豫，甚至觉得努力没有回报，这并不是你不够好，而是你正在进入人生的升级阶段。
+
+感情层面：
+你内心深处极度渴望真诚、稳定、互相滋养的关系，但过去的经历让你变得小心翼翼，不敢完全敞开心扉。你常常在付出与退缩之间摇摆，既害怕受伤，又渴望被爱。
+当前塔罗能量显示：如果你是单身，你即将迎来一段让你放松、安心、做自己的缘分，不必刻意寻找，对的人会在你专注自我时出现；如果你已有伴侣，你们之间正处于沟通与理解的调整期，多给彼此一点耐心，少一点猜测，关系会自然回到温暖与稳定的状态。
+牌面提醒你：真正爱你的人，会接纳你的全部，不会让你一直委屈、妥协、自我怀疑。
+
+事业学业层面：
+你具备非常强的潜力、学习能力与责任心，只是容易被情绪影响效率，容易在细节上过度纠结，导致进度变慢。
+接下来的2～4周是你能量回升的关键期，你会在工作、学习中找到新的灵感与方向，也会遇到愿意帮助你、支持你的人。不要因为暂时没有看到成果就放弃，你现在的每一份努力都在底层默默积累，只要坚持稳步推进，很快就能看到明显的进步与回报。
+适合你的方式：制定小目标，专注当下，减少内耗，提升执行力。
+
+财运层面：
+整体能量以稳定、保守、积累为主。正财运势平稳，付出会有对应回报；偏财运势一般，不适合大额投资、高风险项目、冲动消费、人情借贷。
+最好的招财方式，是提升自己、守住现金流、理性规划、远离消耗你的人与事。
+
+整体运势总结：
+你正在慢慢走出迷茫，越来越清晰自己想要什么。这段时间的核心关键词是：静心、蓄力、等待、回归。稳住心态，保护情绪，相信节奏，好运正在一步步向你靠近。`;
+
+    // 档次3：4.99元 · 3000字+
+    const pay3000 = pay1000 + `
+
+【至尊深度终极版 · ¥4.99 · 3000字以上】
+欢迎你来到最完整、最私密、最贴近灵魂的塔罗深度解读。这一段内容，会从你的内在情绪、潜意识、过去因果、当下卡点、未来趋势、行动建议、能量调整、人生方向等全方位为你展开，帮助你真正看清自己、看清局势、看清未来。
+
+——————————————
+【一、你的整体灵魂状态】
+你是一个内心极度柔软、敏感、善良、重感情的人。你习惯为别人考虑，习惯照顾别人的情绪，习惯把坚强留给外界，把脆弱留给深夜的自己。你看似独立、理智、冷静，但内心深处非常渴望被理解、被偏爱、被坚定选择。
+你这一生的课题，不是变得更强大、更冷漠，而是学会：爱自己、尊重自己、保护自己、不委屈自己。
+你所有的痛苦、迷茫、焦虑、失眠、纠结，本质上都是因为：你太在意别人，而忽略了自己内心真实的声音。
+
+——————————————
+【二、过去能量总结：你为什么会变成现在这样】
+过去很长一段时间，你都在付出、妥协、忍让、迁就。你为了维持关系、维持和平、维持体面，隐藏了自己的真实需求。
+你经历过不被理解、不被珍惜、不被重视的时刻，这些经历让你变得小心翼翼、缺乏安全感、容易自我怀疑。
+但你要明白：过去的一切，不是你的错，只是你遇到的人，配不上你的真诚与善良。
+过去的经历，不是为了伤害你，而是为了让你觉醒：你值得被好好对待，值得被爱，值得拥有一切美好。
+
+——————————————
+【三、当下能量深度解析：你现在正在经历什么】
+你现在正站在人生的转折点上。
+外在看起来可能平静，但你的内心正在经历巨大的觉醒、清理、重建。你开始不想再讨好，不想再勉强，不想再为了别人委屈自己。
+你开始想要真正为自己而活。
+这是非常高级、非常重要的觉醒信号。
+
+你的内心卡点：
+1. 你太容易自我批判，总觉得自己不够好。
+2. 你太容易心软，明明受伤了，还会为别人找理由。
+3. 你太害怕孤独，所以不敢离开不对的人与关系。
+4. 你想太多，做太少，情绪内耗严重。
+5. 你渴望成功，却又不敢真正相信自己能成功。
+
+这些卡点，不是你的缺点，而是你善良、重感情、有良心的证明。
+
+——————————————
+【四、感情运势终极解读：爱情、缘分、正缘、桃花】
+不管你现在是单身、暧昧、暗恋、恋爱中、婚姻中、还是处于分手、断联、困惑期，这段解读都会精准命中你的内心。
+
+单身的你：
+你的正缘已经在向你靠近，只是时机未到。
+你不需要刻意寻找、刻意讨好、刻意改变自己。你只需要把自己照顾好，把生活过好，把情绪稳住，对的人会在你最放松、最自信、最闪耀的时候，自然而然出现在你的生命里。
+你的正缘特征：温柔、稳定、成熟、尊重你、包容你、愿意倾听你、不会让你患得患失。
+
+有伴侣的你：
+你们之间的问题，不是不爱，而是沟通不畅、情绪积压、期待错位。
+对方其实很在意你，只是表达方式笨拙，不懂得如何表达温柔与关心。
+这段关系想要变好，核心只有两个字：真实。
+勇敢表达你的需求，不要让对方猜；学会倾听对方的感受，不要一味指责。
+真正长久的关系，不是完美，而是接纳、沟通、共同成长。
+
+如果你正在纠结一段关系：
+牌面给你的答案非常清晰：尊重自己的感受。
+不勉强、不讨好、不委屈、不内耗、不纠缠。
+能让你安心、放松、做自己的关系，才是对的关系。
+
+——————————————
+【五、事业学业终极解读：方向、机会、阻碍、结果】
+你天生具备智慧、直觉、学习能力与责任心。你不是没有能力，你只是被情绪消耗了行动力。
+
+你的优势：
+- 直觉敏锐，能快速看清本质
+- 心思细腻，做事认真负责
+- 学习能力强，一点就通
+- 善良真诚，容易得到贵人帮助
+
+你的阻碍：
+- 情绪内耗严重，想太多
+- 容易犹豫，不够果断
+- 在意别人眼光，不敢做自己
+- 缺乏长期坚持的耐心
+
+未来趋势：
+接下来1～3个月，是你事业学业的关键上升窗口。
+你会遇到机会、遇到贵人、遇到突破点。
+只要你能稳住心态、减少内耗、提升执行力，你会取得让自己惊喜的成绩。
+
+最适合你的路线：稳扎稳打，专注深耕，长期主义。
+
+——————————————
+【六、财运终极解读：正财、偏财、存钱、投资】
+你的财运整体属于：稳中有升，厚积薄发。
+你不是一夜暴富的体质，但你是越努力、越稳定、越富足的体质。
+
+正财：
+平稳、可靠、付出必有回报。
+你的收入会随着能力提升而稳步上涨。
+
+偏财：
+谨慎、保守、不贪大利。
+不适合高风险投资、虚拟货币、投机、借贷、担保。
+
+守财建议：
+- 理性消费，不冲动
+- 多储蓄，少透支
+- 提升技能，就是最好的投资
+- 远离消耗你金钱与情绪的人
+
+——————————————
+【七、身心健康与情绪能量建议】
+你最近的疲惫、失眠、焦虑、低落，不是身体生病了，而是灵魂在提醒你：该休息了，该爱自己了，该放下负担了。
+
+给你的专属建议：
+1. 每天留一点时间独处，放空自己。
+2. 少刷手机，少看负面信息。
+3. 多接触自然、阳光、安静的环境。
+4. 允许自己脆弱，允许自己不完美。
+5. 不要再用别人的错误惩罚自己。
+
+你的情绪稳定了，你的人生就顺了。
+
+——————————————
+【八、宇宙给你的终极指引与祝福】
+孩子，我知道你很累。
+我知道你偷偷哭过，我知道你假装坚强，我知道你渴望被爱，我知道你从未真正放弃自己。
+宇宙一直都在看着你、爱着你、守护着你。
+你现在经历的一切，都是暂时的。
+迷茫会过去，痛苦会过去，难过会过去，低谷会过去。
+你一定会迎来：
+被理解、被珍惜、被偏爱、被重视、被温柔以待的日子。
+你一定会过上：安心、轻松、富足、喜悦、自由的生活。
+
+最后送给你三句话：
+1. 你已经足够好，不必向任何人证明。
+2. 爱自己，是你一生最重要的课题。
+3. 保持温柔，保持坚定，所有美好都在奔向你。
+
+从今天起，愿你：
+心有暖阳，无惧风霜；
+眼中有光，步履从容；
+所得皆所愿，所行皆坦途。
+✨ 宇宙永远爱你 ✨`;
+
+    if (type === 1) return free300;
+    if (type === 2) return pay1000;
+    return pay3000;
+}
+
+    let selectedSpread = 0;
+    let drawnCards = [];
+    let unlockedLevel = 1;
+
+    // 选择牌阵
+    const spreadCards = document.querySelectorAll('.spread-card');
+    spreadCards.forEach(item => {
+        item.addEventListener('click', () => {
+            selectedSpread = item.dataset.spread;
+            document.getElementById('questionTitle').style.display = 'block';
+            document.getElementById('question').style.display = 'block';
+            document.getElementById('startBtn').style.display = 'block';
+            spreadCards.forEach(i => i.style.border = 'none');
+            item.style.border = `2px solid var(--secondary)`;
+        });
+    });
+
+    // 开始
+    document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('shuffleArea').style.display = 'flex';
+        setTimeout(() => {
+            document.getElementById('shuffleArea').style.display = 'none';
+            drawCards();
+        }, 2400);
+    });
+
+    // 抽牌
+    function drawCards() {
+        const count = getCardCount();
+        drawnCards = [];
+        const drawArea = document.getElementById('drawArea');
+        drawArea.innerHTML = '';
+        drawArea.style.display = 'flex';
+
+        for(let i=0;i<count;i++){
+            const ri = Math.floor(Math.random() * tarotCards.length);
+            const rev = Math.random() > 0.5;
+            const card = tarotCards[ri];
+            drawnCards.push({ name: card, reversed: rev });
+
+            const el = document.createElement('div');
+            el.className = 'tarot-card';
+            if(rev) el.classList.add('reversed');
+            el.innerText = card;
+            el.style.animationDelay = (i*0.15)+'s';
+            drawArea.appendChild(el);
+        }
+        setTimeout(showReading, 1600);
+    }
+
+    function getCardCount() {
+        if(selectedSpread === '1') return 1;
+        if(selectedSpread === '3') return 3;
+        if(selectedSpread === 'love') return 3;
+        if(selectedSpread === 'career') return 4;
+        if(selectedSpread === 'money') return 3;
+        if(selectedSpread === 'yesno') return 1;
+        return 1;
+    }
+
+    // 展示结果 + 付费
+    function showReading() {
+        unlockedLevel = 1;
+        const box = document.getElementById('readingBox');
+        box.style.display = 'block';
+        const q = document.getElementById('question').value || '无问题';
+        
+        let html = `<div class="reading-title">🔮 占卜结果</div>`;
+        html += `<strong>你的问题：</strong>${q}<br><br>`;
+        html += `<div id="resultContent">${getReading(drawnCards,1)}</div>`;
+        
+        html += `<div class="pay-section">`;
+        html += `<button class="pay-btn pay399" onclick="openPay(3.99)">解锁进阶解读 1000字 ¥3.99</button>`;
+        html += `<button class="pay-btn pay499" onclick="openPay(4.99)">解锁深度完整版 3000字+ ¥4.99</button>`;
+        html += `</div>`;
+        
+        box.innerHTML = html;
+        document.getElementById('redoBtn').style.display = 'block';
+        saveHistory(q, drawnCards);
+    }
+
+    // 支付弹窗
+    function openPay(price){
+        document.getElementById('payPrice').innerText = price;
+        document.getElementById('payPopup').style.display = 'flex';
+    }
+
+    function closePopup(){
+        document.getElementById('payPopup').style.display = 'none';
+    }
+
+    // 解锁
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+        const p = document.getElementById('payPrice').innerText;
+        unlockedLevel = p=='3.99' ? 2 : 3;
+        document.getElementById('resultContent').innerText = getReading(drawnCards, unlockedLevel);
+        closePopup();
+    });
+
+    // 历史
+    function saveHistory(question, cards) {
+        const h = JSON.parse(localStorage.getItem('tarotHistory')||'[]');
+        h.unshift({time:new Date().toLocaleString(), question, cards});
+        localStorage.setItem('tarotHistory', JSON.stringify(h.slice(0,30)));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        const h = JSON.parse(localStorage.getItem('tarotHistory')||'[]');
+        if(h.length===0) { list.innerHTML='暂无记录'; return; }
+        let html = '';
+        h.forEach(item=>{
+            html += `<div class="history-item">
+                <div class="history-time">${item.time}</div>
+                <div><strong>问题：</strong>${item.question}</div>
+                <div style="margin-top:6px;font-size:14px;">${item.cards.map(c=>c.name+(c.reversed?'(逆)':'')).join(' · ')}</div>
+            </div>`;
+        });
+        list.innerHTML = html;
+    }
+
+    document.getElementById('redoBtn').onclick = () => location.reload();
+    renderHistory();
+</script>
+</body>
+</html>
